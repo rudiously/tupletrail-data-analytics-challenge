@@ -10,6 +10,16 @@ import streamlit as st
 from src.analytics import clean, load_raw, pandas_kpis
 
 
+# COLOR PALETTE
+BG = "#F7F0E3"
+CARD = "#FFF9F0"
+ORANGE = "#C75A28"
+TAN = "#BC9275"
+TEXT = "#35261F"
+MUTED = "#795E4F"
+BORDER = "#E8D8C4"
+
+
 # PAGE CONFIGURATION
 st.set_page_config(
     page_title="TupleTrail | Retail Intelligence",
@@ -17,42 +27,126 @@ st.set_page_config(
     layout="wide"
 )
 
+
+# CUSTOM DASHBOARD THEME
 st.markdown("""
 <style>
+
+.stApp {
+    background-color: #F7F0E3;
+    color: #35261F;
+}
+
+[data-testid="stHeader"] {
+    background-color: #F7F0E3;
+}
+
 .block-container {
     padding-top: 4rem;
     padding-bottom: 2rem;
     max-width: 1450px;
 }
+
 [data-testid="stMetric"] {
-    background: #162131;
-    border: 1px solid #29384B;
+    background: #FFF9F0;
+    border: 1px solid #E8D8C4;
+    border-top: 3px solid #C75A28;
     border-radius: 14px;
-    padding: 16px;
-    color: #EAF2F8;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(75, 44, 23, 0.04);
 }
+
+[data-testid="stMetricLabel"] {
+    color: #795E4F;
+}
+
 [data-testid="stMetricValue"] {
     font-size: 1.8rem;
+    font-weight: 700;
+    color: #C75A28;
 }
+
 h1, h2, h3 {
     letter-spacing: -.035em;
+    color: #35261F !important;
 }
+
+h1 {
+    font-size: 3rem !important;
+    font-weight: 800 !important;
+}
+
+[data-testid="stCaptionContainer"] {
+    color: #795E4F;
+}
+
+[data-testid="stPlotlyChart"] {
+    background-color: #FFF9F0;
+    border: 1px solid #E8D8C4;
+    border-radius: 16px;
+    padding: 12px;
+}
+
+[data-testid="stExpander"] {
+    background: #FFF9F0;
+    border: 1px solid #E8D8C4;
+    border-radius: 12px;
+}
+
+.stDownloadButton button {
+    background-color: #C75A28;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+}
+
+.stDownloadButton button:hover {
+    background-color: #A94720;
+    color: #FFFFFF;
+}
+
+hr {
+    border-color: #E8D8C4;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-st.caption("TUPLETRAIL / DATA ANALYTICS CHALLENGE / DAY 01")
+
+# DASHBOARD HEADER
+st.markdown("""
+<div style="
+    color: #C75A28;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+">
+    TUPLETRAIL / DATA ANALYTICS CHALLENGE / DAY 01
+</div>
+""", unsafe_allow_html=True)
+
 st.title("Retail Intelligence")
+
 st.caption(
     "UK online retailer · Historical transactions · "
     "GBP · Merchandise sales only"
 )
 
+st.divider()
+
 
 # DATA LOADING
-@st.cache_data(show_spinner="Downloading and preparing retail dataset...")
+@st.cache_data(
+    show_spinner="Downloading and preparing retail dataset..."
+)
 def load_cloud_data():
 
-    url = "https://archive.ics.uci.edu/static/public/352/online+retail.zip"
+    url = (
+        "https://archive.ics.uci.edu/static/"
+        "public/352/online+retail.zip"
+    )
 
     with urllib.request.urlopen(url, timeout=120) as response:
         zip_data = response.read()
@@ -97,6 +191,7 @@ except Exception as error:
 
     try:
         df = load_uploaded_data(uploaded_file.getvalue())
+
     except Exception as upload_error:
         st.error(f"Unable to load dataset: {upload_error}")
         st.stop()
@@ -186,20 +281,45 @@ st.caption(
     "Purchase invoices are not confirmed fulfilled orders."
 )
 
+st.divider()
 
-# CHART STYLING
-def style(fig):
 
-    fig.update_yaxes(automargin=True)
+# COMMON CHART STYLE
+def style(fig, height=340):
 
     fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="#0B111B",
-        plot_bgcolor="#0B111B",
-        font_color="#EAF2F8",
-        margin=dict(l=10, r=12, t=16, b=10),
-        height=320,
-        autosize=True
+        template="plotly_white",
+        paper_bgcolor=CARD,
+        plot_bgcolor=CARD,
+        font=dict(
+            family="Arial, sans-serif",
+            color=TEXT,
+            size=12
+        ),
+        margin=dict(l=15, r=20, t=20, b=15),
+        height=height,
+        autosize=True,
+        hoverlabel=dict(
+            bgcolor=TEXT,
+            font_color="#FFFFFF",
+            bordercolor=TEXT
+        )
+    )
+
+    fig.update_xaxes(
+        gridcolor=BORDER,
+        linecolor=BORDER,
+        zerolinecolor=BORDER,
+        automargin=True,
+        tickfont=dict(color=MUTED)
+    )
+
+    fig.update_yaxes(
+        gridcolor=BORDER,
+        linecolor=BORDER,
+        zerolinecolor=BORDER,
+        automargin=True,
+        tickfont=dict(color=MUTED)
     )
 
     return fig
@@ -220,14 +340,35 @@ fig = px.line(
     x="month",
     y="net_gbp",
     markers=True,
-    color_discrete_sequence=["#7DE6C6"],
+    color_discrete_sequence=[ORANGE],
     labels={
         "month": "Month",
         "net_gbp": "Net Revenue (£)"
     }
 )
 
-st.plotly_chart(style(fig), use_container_width=True)
+fig.update_traces(
+    line=dict(
+        color=ORANGE,
+        width=3
+    ),
+    marker=dict(
+        size=7,
+        color=ORANGE,
+        line=dict(
+            color=CARD,
+            width=1.5
+        )
+    ),
+    fill="tozeroy",
+    fillcolor="rgba(199, 90, 40, 0.10)"
+)
+
+st.plotly_chart(
+    style(fig, height=380),
+    use_container_width=True,
+    theme=None
+)
 
 st.caption(
     "Boundary months may be incomplete. "
@@ -282,7 +423,7 @@ with c1:
         x="value",
         y="product",
         orientation="h",
-        color_discrete_sequence=["#7DE6C6"],
+        color_discrete_sequence=[ORANGE],
         labels={
             "value": (
                 "Net Revenue (£)"
@@ -293,7 +434,15 @@ with c1:
         }
     )
 
-    st.plotly_chart(style(fig), use_container_width=True)
+    fig.update_traces(
+        marker_line_width=0
+    )
+
+    st.plotly_chart(
+        style(fig, height=400),
+        use_container_width=True,
+        theme=None
+    )
 
 
 with c2:
@@ -312,14 +461,25 @@ with c2:
         x="line_value",
         y="Country",
         orientation="h",
-        color_discrete_sequence=["#76A8F5"],
+        color_discrete_sequence=[TAN],
         labels={
             "line_value": "Net Revenue (£)",
             "Country": ""
         }
     )
 
-    st.plotly_chart(style(fig), use_container_width=True)
+    fig.update_traces(
+        marker_line_width=0
+    )
+
+    st.plotly_chart(
+        style(fig, height=400),
+        use_container_width=True,
+        theme=None
+    )
+
+
+st.divider()
 
 
 # CUSTOMER INTELLIGENCE
@@ -358,16 +518,40 @@ fig = px.bar(
     x="segment",
     y="customers",
     color="segment",
-    color_discrete_sequence=["#76A8F5", "#7DE6C6"],
+    text="customers",
+    color_discrete_map={
+        "One purchase invoice": TAN,
+        "Two or more purchase invoices": ORANGE
+    },
     labels={
         "segment": "",
         "customers": "Identified Customers"
     }
 )
 
-fig.update_layout(showlegend=False)
+fig.update_traces(
+    texttemplate="%{text:,.0f}",
+    textposition="outside",
+    cliponaxis=False,
+    marker_line_width=0
+)
 
-st.plotly_chart(style(fig), use_container_width=True)
+fig.update_layout(
+    showlegend=False,
+    bargap=0.5
+)
+
+fig = style(fig, height=380)
+
+fig.update_yaxes(
+    range=[0, max(one_time, repeat, 1) * 1.2]
+)
+
+st.plotly_chart(
+    fig,
+    use_container_width=True,
+    theme=None
+)
 
 
 # TRANSACTION EXPLORER
@@ -404,9 +588,23 @@ with st.expander("Definitions, Limitations and Source"):
 """)
 
 
+# FOOTER
 st.divider()
 
-st.caption(
-    "Built by TupleTrail | Day 01 — "
-    "Data Analytics with AI Challenge 2026"
-)
+st.markdown("""
+<div style="text-align:center; padding:20px;">
+    <div style="
+        color:#C75A28;
+        font-size:22px;
+        font-weight:800;
+    ">
+        TupleTrail
+    </div>
+    <div style="color:#795E4F; font-size:13px;">
+        Your Journey to Data Mastery.
+    </div>
+    <div style="color:#795E4F; font-size:11px; margin-top:8px;">
+        DAY 01 — DATA ANALYTICS WITH AI CHALLENGE 2026
+    </div>
+</div>
+""", unsafe_allow_html=True)

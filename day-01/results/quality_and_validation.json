@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "raw_rows": 541909,
+    "nulls": {
+      "InvoiceNo": 0,
+      "StockCode": 0,
+      "Description": 1454,
+      "Quantity": 0,
+      "InvoiceDate": 0,
+      "UnitPrice": 0,
+      "CustomerID": 135080,
+      "Country": 0
+    },
+    "exact_duplicates": 5268,
+    "invalid_required": 0,
+    "non_merchandise_code": 2989,
+    "nonpositive_price_or_zero_qty": 2480,
+    "positive_cancel_anomaly": 0,
+    "clean_rows": 531172,
+    "purchase_rows": 522504,
+    "adjustment_rows": 8668,
+    "unknown_customer_rows": 131516,
+    "min_date": "2010-12-01 08:26:00",
+    "max_date": "2011-12-09 12:50:00"
+  },
+  "pandas": {
+    "net_sales": 9770919.71,
+    "gross_sales": 10246820.870000001,
+    "adjustments": -475901.16000000003,
+    "orders": 19773,
+    "aov": 518.2228731097962,
+    "identified_customers": 4334,
+    "repeat_customers": 2829
+  },
+  "sqlite": {
+    "net_sales": 9770919.709999999,
+    "gross_sales": 10246820.87,
+    "adjustments": -475901.16000000003,
+    "orders": 19773.0,
+    "aov": 518.2228731097962,
+    "identified_customers": 4334.0,
+    "repeat_customers": 2829.0
+  },
+  "validation": "PASS"
+}
